@@ -24,3 +24,19 @@ For the full Ibexa TTL license text, please see:
 - LICENSE file placed in the root of this source code, or
 - https://www.ibexa.co/software-information/licenses-and-agreements (latest version applies)
 
+
+## Rules
+
+Outputs `previousTag`, the tag a release is compared with (`prevFullTag` is the latest full release
+lower than `currentTag`; an empty value or `null` means there is none):
+
+| `currentTag`             | `previousTag`                                                       |
+|--------------------------|---------------------------------------------------------------------|
+| `vX.Y.Z` (patch)         | `vX.Y.(Z-1)`                                                        |
+| `vX.Y.0` (minor)         | `vX.(Y-1).0`                                                        |
+| `vX.0.0` (major)         | `prevFullTag` if it belongs to an earlier major, else `v(X-1).0.0`  |
+| `vX.0.0-alpha1/beta1`    | `prevFullTag` (required, must belong to an earlier major)           |
+| `vX.Y.0-alpha1/beta1`    | `vX'.Y'.0` from `prevFullTag`, else `vX.(Y-1).0`                    |
+| `vX.Y.Z-alpha1/beta1`    | `vX.Y.(Z-1)`                                                        |
+| `vX.Y.Z-rc1`             | `vX.Y.Z-beta1`                                                      |
+| `vX.Y.Z-<type><N>`       | `vX.Y.Z-<type><N-1>`                                                |
