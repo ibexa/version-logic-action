@@ -2,7 +2,6 @@ import os
 import re
 import sys
 
-import requests  # noqa We are just importing this to prove the dependency installed correctly
 import semver
 from github_action_utils import set_output
 
@@ -15,7 +14,7 @@ def parse_previous_full_tag(value):
     # an empty release list used to reach us as "" or as jq's "null"
     if value is None or value.strip() in ("", "null"):
         return None
-    return semver.VersionInfo.parse(value.strip()[1:])
+    return semver.Version.parse(value.strip()[1:])
 
 
 def get_previous_tag(current_tag, previous_full_tag=None):
@@ -25,7 +24,7 @@ def get_previous_tag(current_tag, previous_full_tag=None):
     if current_tag == "5.0.0-beta1":
         previous_full_tag = "v4.6.20"
 
-    major, minor, patch, prerelease, _ = semver.VersionInfo.parse(
+    major, minor, patch, prerelease, _ = semver.Version.parse(
         current_tag
     )
     pft = parse_previous_full_tag(previous_full_tag)
@@ -41,7 +40,7 @@ def get_previous_tag(current_tag, previous_full_tag=None):
         if type in ['alpha', 'beta'] and number == '1':
             if patch:
                 # if it's patch compare with last released patch
-                previous_tag = semver.format_version(major, minor, patch - 1)
+                previous_tag = str(semver.Version(major, minor, patch - 1))
             elif new_major:
                 if not pft_from_earlier_major:
                     raise VersionLogicError(
@@ -54,25 +53,25 @@ def get_previous_tag(current_tag, previous_full_tag=None):
             else:
                 # compare 3.3.0-beta1 with 3.2.0
                 pft_ver = list(pft) if pft else [major, minor - 1, 0]
-                previous_tag = semver.format_version(pft_ver[0], pft_ver[1], 0)
+                previous_tag = str(semver.Version(pft_ver[0], pft_ver[1], 0))
         elif type == 'rc' and number == '1':
             # compare 3.3.0-rc1 with 3.3.0-beta1
-            previous_tag = semver.format_version(
+            previous_tag = str(semver.Version(
                 major, minor, patch, 'beta1'
-            )
+            ))
         else:
-            previous_tag = semver.format_version(
+            previous_tag = str(semver.Version(
                 major, minor, patch, f"{type}{int(number) - 1}"
-            )
+            ))
     elif new_major:
         if pft_from_earlier_major:
             previous_tag = str(pft)
         else:
-            previous_tag = semver.format_version(major - 1, 0, 0)
+            previous_tag = str(semver.Version(major - 1, 0, 0))
     elif not patch:
-        previous_tag = semver.format_version(major, minor - 1, 0)
+        previous_tag = str(semver.Version(major, minor - 1, 0))
     else:
-        previous_tag = semver.format_version(major, minor, patch - 1)
+        previous_tag = str(semver.Version(major, minor, patch - 1))
 
     return f"v{previous_tag}"
 
