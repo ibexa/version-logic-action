@@ -34,10 +34,10 @@ def get_previous_tag(current_tag, previous_full_tag=None):
     pft_from_earlier_major = pft is not None and pft.major < major
 
     if prerelease:
-        type, number = re.match(
+        kind, number = re.match(
             r'(?P<type>alpha|beta|rc)(?P<number>\d+)', prerelease
         ).groups()
-        if type in ['alpha', 'beta'] and number == '1':
+        if kind in ['alpha', 'beta'] and number == '1':
             if patch:
                 # if it's patch compare with last released patch
                 previous_tag = str(semver.Version(major, minor, patch - 1))
@@ -54,14 +54,14 @@ def get_previous_tag(current_tag, previous_full_tag=None):
                 # compare 3.3.0-beta1 with 3.2.0
                 pft_ver = list(pft) if pft else [major, minor - 1, 0]
                 previous_tag = str(semver.Version(pft_ver[0], pft_ver[1], 0))
-        elif type == 'rc' and number == '1':
+        elif kind == 'rc' and number == '1':
             # compare 3.3.0-rc1 with 3.3.0-beta1
             previous_tag = str(semver.Version(
                 major, minor, patch, 'beta1'
             ))
         else:
             previous_tag = str(semver.Version(
-                major, minor, patch, f"{type}{int(number) - 1}"
+                major, minor, patch, f"{kind}{int(number) - 1}"
             ))
     elif new_major:
         if pft_from_earlier_major:

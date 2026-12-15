@@ -1,2 +1,4 @@
-semver==3.2.1
-github-action-utils==1.1.0
+semver==3.2.1 \
+    --hash=sha256:51f2a9e3d7104549ee62a6e8951a9bcec81d4b9b99b4525b268ce2d42f137278
+github-action-utils==1.1.0 \
+    --hash=sha256:bc84bac22e8a25ebe86370b08ff2c174960e468e899ffd313cb09d19629acefb
