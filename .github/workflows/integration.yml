@@ -6,6 +6,11 @@ jobs:
     steps:
       - uses: actions/checkout@master
 
+      - name: Build the checked-out action instead of pulling the release image
+        run: |
+          sed -i 's|^  image: "docker://.*"$|  image: "Dockerfile"|' action.yml
+          grep -Fx '  image: "Dockerfile"' action.yml
+
       - id: majortest
         uses: ./
         with:
